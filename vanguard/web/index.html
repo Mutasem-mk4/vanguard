@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VANGUARD | War Room</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Orbitron:wght@700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #07070d;
+            --card: rgba(18, 18, 30, 0.85);
+            --sidebar: rgba(12, 12, 22, 0.95);
+            --primary: #8b5cf6;
+            --accent: #00f5d4;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --text: #e2e8f0;
+            --dim: #64748b;
+            --border: rgba(255, 255, 255, 0.07);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(ellipse at 0% 0%, rgba(139, 92, 246, 0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at 100% 100%, rgba(0, 245, 212, 0.04) 0%, transparent 50%);
+        }
+
+        /* ── Header ── */
+        header {
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(7, 7, 13, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            color: var(--primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.78rem;
+            color: var(--dim);
+        }
+
+        .pill {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .pill-danger {
+            background: rgba(255, 71, 87, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+
+        .pill-ok {
+            background: rgba(46, 213, 115, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(46, 213, 115, 0.3);
+        }
+
+        /* ── App layout (sidebar + main) ── */
+        .app-body {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* ── Sidebar ── */
+        aside {
+            width: 260px;
+            min-width: 260px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            padding: 0 20px 12px;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            color: var(--dim);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+
+        .target-btn {
+            padding: 10px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            border: none;
+            background: transparent;
+            color: var(--dim);
+            text-align: left;
+            border-left: 3px solid transparent;
+            transition: all .2s;
+            width: 100%;
+        }
+
+        .target-btn:hover {
+            color: var(--text);
+            background: rgba(139, 92, 246, 0.06);
+        }
+
+        .target-btn.active {
+            color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+            border-left-color: var(--primary);
+            font-weight: 700;
+        }
+
+        .target-count {
+            padding: 2px 8px;
+            background: rgba(255, 71, 87, 0.15);
+            color: var(--danger);
+            border-radius: 10px;
+            font-size: 0.68rem;
+            font-weight: 800;
+        }
+
+        .target-btn.active .target-count {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--primary);
+        }
+
+        /* ── Main ── */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ── Scope banner ── */
+        .scope-banner {
+            padding: 10px 18px;
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.82rem;
+        }
+
+        .scope-label {
+            color: var(--dim);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .scope-val {
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 1rem;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        /* ── KPI Row ── */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .kpi {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 24px;
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+            transition: transform .3s, border-color .3s;
+        }
+
+        .kpi:hover {
+            transform: translateY(-3px);
+            border-color: rgba(139, 92, 246, .4);
+        }
+
+        .kpi::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--line, var(--primary));
+        }
+
+        .kpi-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--col, var(--accent));
+        }
+
+        .kpi-lbl {
+            font-size: .7rem;
+            font-weight: 600;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 6px;
+        }
+
+        /* ── Two-col ── */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: .72rem;
+            letter-spacing: 2px;
+            color: var(--dim);
+            margin-bottom: 18px;
+            text-transform: uppercase;
+        }
+
+        /* ── Insight ── */
+        .insight-block {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .insight-row {
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: rgba(139, 92, 246, 0.06);
+            border-left: 3px solid var(--primary);
+        }
+
+        .insight-label {
+            font-size: .65rem;
+            color: var(--dim);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .insight-val {
+            font-size: .88rem;
+            font-weight: 700;
+        }
+
+        /* ── Table ── */
+        .findings-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .8rem;
+        }
+
+        .findings-table th {
+            padding: 8px 12px;
+            text-align: left;
+            font-size: .65rem;
+            color: var(--dim);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .findings-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            vertical-align: top;
+            word-break: break-word;
+            max-width: 0;
+        }
+
+        .findings-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .findings-table tr:hover td {
+            background: rgba(139, 92, 246, 0.04);
+        }
+
+        .sev {
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: .66rem;
+            font-weight: 800;
+            letter-spacing: .5px;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .sev-critical {
+            background: rgba(255, 71, 87, .2);
+            color: var(--danger);
+        }
+
+        .sev-high {
+            background: rgba(255, 165, 2, .2);
+            color: var(--warning);
+        }
+
+        .sev-unknown,
+        .sev-low,
+        .sev-medium {
+            background: rgba(100, 116, 139, .2);
+            color: var(--dim);
+        }
+
+        /* ── WAF ── */
+        .waf-code {
+            background: #000;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: .76rem;
+            line-height: 1.6;
+            color: var(--accent);
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid rgba(0, 245, 212, 0.15);
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            background: linear-gradient(135deg, var(--primary), #6d28d9);
+            border: none;
+            color: #fff;
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: .8rem;
+            transition: opacity .2s, box-shadow .2s;
+        }
+
+        .btn:hover {
+            opacity: .9;
+            box-shadow: 0 0 18px rgba(139, 92, 246, .5);
+        }
+
+        /* ── Remediation Cards ── */
+        .rem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(560px, 1fr));
+            gap: 20px;
+        }
+
+        .rem-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform .3s, border-color .3s;
+        }
+
+        .rem-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(139, 92, 246, .3);
+        }
+
+        .rem-card-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rem-card-header.sev-critical {
+            background: rgba(255, 71, 87, 0.08);
+            border-left: 4px solid var(--danger);
+        }
+
+        .rem-card-header.sev-high {
+            background: rgba(255, 165, 2, 0.08);
+            border-left: 4px solid var(--warning);
+        }
+
+        .rem-card-header.sev-medium {
+            background: rgba(139, 92, 246, 0.08);
+            border-left: 4px solid var(--primary);
+        }
+
+        .rem-title {
+            font-weight: 800;
+            font-size: .95rem;
+            margin-bottom: 4px;
+        }
+
+        .rem-owasp {
+            font-size: .68rem;
+            color: var(--dim);
+        }
+
+        .rem-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: .7rem;
+            align-items: center;
+        }
+
+        .rem-badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            white-space: nowrap;
+        }
+
+        .rem-badge.cvss {
+            background: rgba(255, 71, 87, .15);
+            color: var(--danger);
+        }
+
+        .rem-badge.effort {
+            background: rgba(0, 245, 212, .1);
+            color: var(--accent);
+        }
+
+        .rem-badge.affected {
+            background: rgba(255, 165, 2, .15);
+            color: var(--warning);
+        }
+
+        .rem-badge.savings {
+            background: rgba(46, 213, 115, .12);
+            color: var(--success);
+        }
+
+        .rem-body {
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .rem-cause {
+            font-size: .82rem;
+            color: var(--dim);
+            line-height: 1.6;
+        }
+
+        .code-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .code-block {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .code-label {
+            padding: 6px 12px;
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .code-label.bad {
+            background: rgba(255, 71, 87, .2);
+            color: var(--danger);
+        }
+
+        .code-label.good {
+            background: rgba(46, 213, 115, .15);
+            color: var(--success);
+        }
+
+        .code-pre {
+            background: #000;
+            padding: 12px 14px;
+            font-family: 'Courier New', monospace;
+            font-size: .72rem;
+            line-height: 1.6;
+            color: #aaa;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 100px;
+        }
+
+        .code-pre .kw {
+            color: #c792ea;
+        }
+
+        .code-pre .str {
+            color: #c3e88d;
+        }
+
+        .code-pre .cm {
+            color: #546e7a;
+        }
+
+        .code-pre .good-line {
+            color: #89ddff;
+        }
+
+        .rem-steps {
+            background: rgba(139, 92, 246, 0.05);
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+
+        .rem-steps-title {
+            font-size: .68rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .rem-step {
+            display: flex;
+            gap: 10px;
+            font-size: .78rem;
+            color: var(--text);
+            padding: 4px 0;
+            line-height: 1.5;
+        }
+
+        .rem-step-num {
+            min-width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .62rem;
+            font-weight: 800;
+            color: #fff;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .no-cards {
+            text-align: center;
+            padding: 40px;
+            color: var(--dim);
+            font-size: .9rem;
+        }
+
+        /* ── Compliance Section ── */
+        .compliance-hero {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .comp-kpi {
+            padding: 18px 22px;
+            background: rgba(255, 71, 87, 0.06);
+            border: 1px solid rgba(255, 71, 87, 0.2);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .comp-kpi-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--danger);
+        }
+
+        .comp-kpi-lbl {
+            font-size: .68rem;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .fw-accordion {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .fw-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .fw-header {
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background: rgba(18, 18, 30, 0.7);
+            transition: background .2s;
+        }
+
+        .fw-header:hover {
+            background: rgba(139, 92, 246, 0.08);
+        }
+
+        .fw-name {
+            font-weight: 800;
+            font-size: .9rem;
+        }
+
+        .fw-fine {
+            font-family: 'Orbitron', sans-serif;
+            font-size: .82rem;
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        .fw-violations {
+            display: none;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .fw-violations.open {
+            display: flex;
+        }
+
+        .fw-viol-row {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            background: rgba(7, 7, 13, 0.6);
+        }
+
+        .fw-viol-section {
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--warning);
+            margin-bottom: 4px;
+        }
+
+        .fw-viol-vuln {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(255, 71, 87, .15);
+            color: var(--danger);
+            border-radius: 5px;
+            font-size: .65rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .fw-viol-desc {
+            font-size: .78rem;
+            color: var(--dim);
+            line-height: 1.5;
+        }
+
+        .fw-viol-fine-text {
+            font-size: .7rem;
+            color: var(--success);
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* ── Loader ── */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            color: var(--primary);
+            z-index: 9999;
+        }
+
+        .blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0
+            }
+        }
+
+        /* ── Number animation ── */
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .kpi-val {
+            animation: countUp .5s ease;
+        }
+
+        /* ── Print / PDF Export ── */
+        .btn-export {
+            background: linear-gradient(135deg, #059669, #047857);
+            border: none;
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: .8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity .2s, box-shadow .2s;
+        }
+
+        .btn-export:hover {
+            opacity: .9;
+            box-shadow: 0 0 18px rgba(5, 150, 105, .5);
+        }
+
+        @media print {
+
+            /* Page setup */
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+
+            body {
+                background: #fff !important;
+                color: #111 !important;
+                font-size: 11pt;
+            }
+
+            /* Hide interactive / non-content elements */
+            aside,
+            .btn-export,
+            #loader,
+            .scope-banner {
+                display: none !important;
+            }
+
+            /* Full width layout */
+            .app-body {
+                display: block !important;
+            }
+
+            main {
+                padding: 0 !important;
+                gap: 16px !important;
+            }
+
+            header {
+                position: static !important;
+                background: #fff !important;
+                border-bottom: 2px solid #111;
+                padding: 8px 0;
+            }
+
+            .logo {
+                color: #111 !important;
+                font-size: 1rem;
+            }
+
+            #hdr-time,
+            #hdr-status {
+                color: #333 !important;
+            }
+
+            .pill-danger {
+                background: #fee2e2 !important;
+                color: #b91c1c !important;
+                border: 1px solid #b91c1c;
+            }
+
+            /* Cards */
+            .card {
+                background: #fff !important;
+                border: 1px solid #ddd !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .card-title {
+                color: #555 !important;
+            }
+
+            /* KPIs */
+            .kpi {
+                background: #f8f8f8 !important;
+                border: 1px solid #ddd !important;
+            }
+
+            .kpi-val {
+                color: #b91c1c !important;
+            }
+
+            .kpi-lbl {
+                color: #555 !important;
+            }
+
+            /* Compliance */
+            .comp-kpi {
+                background: #fff7f7 !important;
+                border: 1px solid #fca5a5 !important;
+            }
+
+            .comp-kpi-val {
+                color: #b91c1c !important;
+            }
+
+            .fw-item {
+                border: 1px solid #ddd !important;
+            }
+
+            .fw-header {
+                background: #f5f5f5 !important;
+            }
+
+            .fw-name {
+                color: #111 !important;
+            }
+
+            .fw-fine {
+                color: #b91c1c !important;
+            }
+
+            .fw-violations {
+                display: flex !important;
+            }
+
+            /* expand all accordions */
+            .fw-viol-row {
+                background: #fff !important;
+                border-top: 1px solid #eee !important;
+            }
+
+            .fw-viol-section {
+                color: #b45309 !important;
+            }
+
+            .fw-viol-vuln {
+                background: #fee2e2 !important;
+                color: #b91c1c !important;
+            }
+
+            .fw-viol-desc {
+                color: #444 !important;
+            }
+
+            .fw-viol-fine-text {
+                color: #047857 !important;
+            }
+
+            /* Remediation cards */
+            .rem-card {
+                border: 1px solid #ddd !important;
+            }
+
+            .rem-card-header.sev-critical {
+                background: #fff7f7 !important;
+            }
+
+            .rem-card-header.sev-high {
+                background: #fffbeb !important;
+            }
+
+            .rem-title {
+                color: #111 !important;
+            }
+
+            .rem-owasp {
+                color: #555 !important;
+            }
+
+            .rem-cause {
+                color: #444 !important;
+            }
+
+            .code-compare {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .code-pre {
+                background: #f5f5f5 !important;
+                color: #333 !important;
+                font-size: 8pt !important;
+            }
+
+            .code-label.bad {
+                background: #fee2e2 !important;
+                color: #b91c1c !important;
+            }
+
+            .code-label.good {
+                background: #dcfce7 !important;
+                color: #166534 !important;
+            }
+
+            .rem-steps {
+                background: #f0f0ff !important;
+            }
+
+            .rem-step {
+                color: #222 !important;
+            }
+
+            .rem-step-num {
+                background: #6d28d9 !important;
+            }
+
+            /* Table */
+            .findings-table th {
+                color: #555 !important;
+            }
+
+            .findings-table td {
+                color: #222 !important;
+                border-bottom: 1px solid #eee !important;
+            }
+
+            .sev-critical {
+                background: #fee2e2 !important;
+                color: #b91c1c !important;
+            }
+
+            .sev-high {
+                background: #fef9c3 !important;
+                color: #92400e !important;
+            }
+
+            /* WAF */
+            .waf-code {
+                background: #f5f5f5 !important;
+                color: #166534 !important;
+                border: 1px solid #ddd !important;
+            }
+
+            /* Insights */
+            .insight-row {
+                background: #f0f0ff !important;
+            }
+
+            .insight-val {
+                color: #111 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loader">VANGUARD <span class="blink" style="margin-left:8px;">▋</span></div>
+
+    <header>
+        <div class="logo">▸ VANGUARD</div>
+        <div class="header-right">
+            <span id="hdr-time">—</span>
+            <span id="hdr-status" class="pill">LOADING…</span>
+            <button class="btn-export" onclick="printReport()">📄 Export PDF</button>
+        </div>
+    </header>
+
+    <div class="app-body">
+
+        <!-- ── Sidebar: Target Switcher ── -->
+        <aside>
+            <div class="sidebar-title">🎯 Target Selector</div>
+            <button class="target-btn active" data-target="" id="btn-all">
+                <span>ALL TARGETS</span>
+                <span class="target-count" id="count-all">—</span>
+            </button>
+            <div id="target-list"><!-- dynamically filled --></div>
+        </aside>
+
+        <!-- ── Main Content ── -->
+        <main>
+            <!-- Scope Banner -->
+            <div class="scope-banner">
+                <div>
+                    <div class="scope-label">📡 Currently viewing</div>
+                    <div class="scope-val" id="scope-label">ALL TARGETS</div>
+                </div>
+                <div style="margin-left:auto; font-size:.78rem; color:var(--dim);">
+                    Click a target on the left to filter the dashboard
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="kpi-row">
+                <div class="kpi" style="--line:var(--danger);--col:var(--danger);">
+                    <div class="kpi-val" id="kpi-exposure">—</div>
+                    <div class="kpi-lbl">💸 Financial Exposure</div>
+                </div>
+                <div class="kpi" style="--line:var(--danger);">
+                    <div class="kpi-val" id="kpi-critical">—</div>
+                    <div class="kpi-lbl">🔥 Critical Findings</div>
+                </div>
+                <div class="kpi" style="--line:var(--warning);--col:var(--warning);">
+                    <div class="kpi-val" id="kpi-high">—</div>
+                    <div class="kpi-lbl">⚠️ High Findings</div>
+                </div>
+                <div class="kpi" style="--line:var(--primary);">
+                    <div class="kpi-val" id="kpi-total">—</div>
+                    <div class="kpi-lbl">📊 Total Findings</div>
+                </div>
+            </div>
+
+            <!-- Chart + Insights -->
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-title">// Severity Distribution</div>
+                    <div style="position:relative; height:240px; width:100%;">
+                        <canvas id="sevChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">// Strategic Insights</div>
+                    <div class="insight-block">
+                        <div class="insight-row">
+                            <div class="insight-label">🎯 Most Vulnerable Asset</div>
+                            <div class="insight-val" id="ins-asset" style="color:var(--danger)">—</div>
+                        </div>
+                        <div class="insight-row">
+                            <div class="insight-label">🧩 Top Systemic Weakness</div>
+                            <div class="insight-val" id="ins-weakness" style="color:var(--warning)">—</div>
+                        </div>
+                        <div class="insight-row">
+                            <div class="insight-label">🔍 Root Cause</div>
+                            <div class="insight-val" id="ins-cause" style="font-size:.8rem;color:var(--text)">—</div>
+                        </div>
+                        <div class="insight-row" style="border-color:var(--accent);">
+                            <div class="insight-label">✅ Remediation Path</div>
+                            <div class="insight-val" id="ins-fix" style="font-size:.8rem;color:var(--accent)">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Findings Table -->
+            <div class="card">
+                <div class="card-title">// Recent Findings (Top 20)</div>
+                <div style="overflow-x:auto;">
+                    <table class="findings-table" style="table-layout:fixed; width:100%;">
+                        <colgroup>
+                            <col style="width:40px">
+                            <col style="width:22%">
+                            <col style="width:22%">
+                            <col style="width:80px">
+                            <col>
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Finding Type</th>
+                                <th>Target</th>
+                                <th>Severity</th>
+                                <th>Evidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="findings-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- WAF -->
+            <div class="card">
+                <div class="card-title">// Auto-Generated WAF Rules</div>
+                <pre class="waf-code" id="waf-block">Loading…</pre>
+            </div>
+
+            <!-- Compliance Section -->
+            <div class="card" id="compliance-section">
+                <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>// Regulatory Compliance Status</span>
+                    <span id="comp-status-badge" class="pill"></span>
+                </div>
+
+                <div class="compliance-hero">
+                    <div class="comp-kpi">
+                        <div class="comp-kpi-val" id="comp-fine-total">—</div>
+                        <div class="comp-kpi-lbl">⚠️ Max Regulatory Fine</div>
+                    </div>
+                    <div class="comp-kpi">
+                        <div class="comp-kpi-val" id="comp-fw-count" style="color:var(--warning)">—</div>
+                        <div class="comp-kpi-lbl">📋 Frameworks Violated</div>
+                    </div>
+                    <div class="comp-kpi">
+                        <div class="comp-kpi-val" id="comp-viol-count" style="color:var(--primary)">—</div>
+                        <div class="comp-kpi-lbl">🔴 Total Violations</div>
+                    </div>
+                </div>
+
+                <div class="fw-accordion" id="fw-accordion">
+                    <div class="no-cards">Loading compliance data…</div>
+                </div>
+            </div>
+
+            <!-- Remediation Cards -->
+            <div class="card" id="rem-section">
+                <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>// Remediation Playbooks — How to Fix Each Vulnerability</span>
+                    <span id="rem-savings-total"
+                        style="color:var(--success); font-family:'Orbitron',sans-serif; font-size:.9rem;"></span>
+                </div>
+                <div class="rem-grid" id="rem-grid">
+                    <div class="no-cards">Loading playbooks…</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let chart = null;
+        let currentTarget = "";
+
+        // ── Load sidebar targets ──
+        async function loadTargets() {
+            const res = await fetch('/api/targets');
+            const targets = await res.json();
+            const list = document.getElementById('target-list');
+            let totalAll = 0;
+            targets.forEach(t => {
+                totalAll += t.count;
+                const btn = document.createElement('button');
+                btn.className = 'target-btn';
+                btn.setAttribute('data-target', t.target);
+                btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px;" title="${t.target}">${t.target}</span>
+                         <span class="target-count">${t.count}</span>`;
+                btn.addEventListener('click', () => selectTarget(t.target, btn));
+                list.appendChild(btn);
+            });
+            document.getElementById('count-all').textContent = totalAll;
+        }
+
+        // ── Select a target ──
+        function selectTarget(target, btn) {
+            currentTarget = target;
+            document.querySelectorAll('.target-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const label = target || 'ALL TARGETS';
+            document.getElementById('scope-label').textContent = label;
+            loadReport();
+        }
+
+        document.getElementById('btn-all').addEventListener('click', function () {
+            selectTarget('', this);
+        });
+
+        // ── Load report data ──
+        async function loadReport() {
+            const url = currentTarget ? `/api/report?target=${encodeURIComponent(currentTarget)}` : '/api/report';
+            const res = await fetch(url);
+            const data = await res.json();
+
+            document.getElementById('loader').style.display = 'none';
+
+            // Header meta
+            const ts = new Date(data.meta.generated_at).toLocaleString();
+            document.getElementById('hdr-time').textContent = ts;
+            const stEl = document.getElementById('hdr-status');
+            stEl.textContent = data.meta.status;
+            stEl.className = 'pill ' + (data.meta.status === 'DANGER' ? 'pill-danger' : 'pill-ok');
+
+            // KPIs
+            const fin = data.financials;
+            const total = Object.values(fin.severity_counts).reduce((a, b) => a + b, 0);
+            document.getElementById('kpi-exposure').textContent = '$' + (fin.financial_exposure / 1e6).toFixed(2) + 'M';
+            document.getElementById('kpi-critical').textContent = fin.severity_counts.CRITICAL.toLocaleString();
+            document.getElementById('kpi-high').textContent = fin.severity_counts.HIGH.toLocaleString();
+            document.getElementById('kpi-total').textContent = total.toLocaleString();
+
+            // Chart
+            if (chart) chart.destroy();
+            const c = fin.severity_counts;
+            chart = new Chart(document.getElementById('sevChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Critical', 'High', 'Medium', 'Low'],
+                    datasets: [{
+                        data: [c.CRITICAL, c.HIGH, c.MEDIUM, c.LOW],
+                        backgroundColor: ['#ff4757', '#ffa502', '#eccc68', '#2ed573'],
+                        borderWidth: 0, hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '68%',
+                    plugins: { legend: { position: 'right', labels: { color: '#64748b', font: { size: 11 } } } }
+                }
+            });
+
+            // Insights
+            const ins = data.strategic_insights || {};
+            document.getElementById('ins-asset').textContent = ins.most_vulnerable_asset || '—';
+            document.getElementById('ins-weakness').textContent = ins.top_weakness || '—';
+            document.getElementById('ins-cause').textContent = ins.systemic_cause || '—';
+            document.getElementById('ins-fix').textContent = ins.remediation_path || '—';
+
+            // Findings
+            const tbody = document.getElementById('findings-body');
+            tbody.innerHTML = '';
+            (data.vulnerabilities || []).forEach(v => {
+                const sev = (v.severity || 'UNKNOWN').toLowerCase();
+                const short = (v.summary || '').substring(0, 100);
+                tbody.innerHTML += `<tr>
+            <td style="color:var(--dim)">${v.id}</td>
+            <td style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${v.plugin}">${v.plugin || '—'}</td>
+            <td style="color:var(--warning);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${v.target}">${v.target || '—'}</td>
+            <td><span class="sev sev-${sev}">${sev.toUpperCase()}</span></td>
+            <td style="color:var(--dim);font-size:.73rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${v.summary}">${short}${v.summary && v.summary.length > 100 ? '…' : ''}</td>
+        </tr>`;
+            });
+
+            // WAF
+            document.getElementById('waf-block').textContent = data.remedy_snapshot || '# No WAF rules generated.';
+
+            // Compliance + Remediation Cards (run in parallel)
+            loadComplianceSection();
+            loadRemediationCards();
+        }
+
+        // ── Render Remediation Cards ──
+        async function loadRemediationCards() {
+            const url = currentTarget
+                ? `/api/remediation?target=${encodeURIComponent(currentTarget)}`
+                : '/api/remediation';
+            const res = await fetch(url);
+            const cards = await res.json();
+            const grid = document.getElementById('rem-grid');
+
+            if (!cards || cards.length === 0) {
+                grid.innerHTML = '<div class="no-cards">✅ No matched remediation patterns for current selection.</div>';
+                return;
+            }
+
+            // Total savings banner
+            const totalSavings = cards.reduce((acc, c) => acc + (c.savings_usd || 0), 0);
+            document.getElementById('rem-savings-total').textContent =
+                `✅ Fix these → Save up to $${(totalSavings / 1000).toFixed(0)}K`;
+
+            grid.innerHTML = cards.map(card => {
+                const sevClass = `sev-${(card.severity || 'medium').toLowerCase()}`;
+                const steps = (card.steps || []).map((s, i) =>
+                    `<div class="rem-step">
+                        <div class="rem-step-num">${i + 1}</div>
+                        <div>${s}</div>
+                    </div>`
+                ).join('');
+
+                return `
+                <div class="rem-card">
+                    <div class="rem-card-header ${sevClass}">
+                        <div>
+                            <div class="rem-title">${card.title}</div>
+                            <div class="rem-owasp">${card.owasp || ''}</div>
+                        </div>
+                        <div class="rem-meta">
+                            <span class="rem-badge cvss">CVSS ${card.cvss}</span>
+                            <span class="rem-badge affected">⚠ ${card.affected_count} Findings</span>
+                            <span class="rem-badge effort">⏱ ~${card.effort_hours}h to fix</span>
+                            <span class="rem-badge savings">💰 Saves $${(card.savings_usd / 1000).toFixed(0)}K</span>
+                        </div>
+                    </div>
+                    <div class="rem-body">
+                        <div class="rem-cause">🔍 <strong>Root Cause:</strong> ${card.root_cause}</div>
+                        <div class="rem-cause">💥 <strong>Impact:</strong> ${card.impact}</div>
+
+                        <div class="code-compare">
+                            <div class="code-block">
+                                <div class="code-label bad">${card.bad_code?.label || '❌ Bad Code'}</div>
+                                <pre class="code-pre">${escapeHtml(card.bad_code?.code || '')}</pre>
+                            </div>
+                            <div class="code-block">
+                                <div class="code-label good">${card.good_code?.label || '✅ Fixed Code'}</div>
+                                <pre class="code-pre">${escapeHtml(card.good_code?.code || '')}</pre>
+                            </div>
+                        </div>
+
+                        <div class="rem-steps">
+                            <div class="rem-steps-title">📋 Fix Steps</div>
+                            ${steps}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ── Render Compliance Section ──
+        async function loadComplianceSection() {
+            const url = currentTarget
+                ? `/api/compliance?target=${encodeURIComponent(currentTarget)}`
+                : '/api/compliance';
+            const res = await fetch(url);
+            const data = await res.json();
+
+            // KPIs
+            const fine = data.total_regulatory_exposure || 0;
+            document.getElementById('comp-fine-total').textContent =
+                fine >= 1e6 ? `$${(fine / 1e6).toFixed(1)}M+` : `$${(fine / 1000).toFixed(0)}K+`;
+            document.getElementById('comp-fw-count').textContent = data.frameworks_violated || 0;
+            const totalViolations = (data.violations_by_framework || []).reduce(
+                (a, fw) => a + (fw.violations || []).length, 0
+            );
+            document.getElementById('comp-viol-count').textContent = totalViolations;
+
+            // Status badge
+            const badge = document.getElementById('comp-status-badge');
+            if (data.frameworks_violated > 0) {
+                badge.textContent = 'NON-COMPLIANT';
+                badge.className = 'pill pill-danger';
+            } else {
+                badge.textContent = 'COMPLIANT';
+                badge.className = 'pill pill-ok';
+            }
+
+            // Accordion
+            const accordion = document.getElementById('fw-accordion');
+            const frameworks = data.violations_by_framework || [];
+            if (frameworks.length === 0) {
+                accordion.innerHTML = '<div class="no-cards">✅ No compliance violations detected.</div>';
+                return;
+            }
+
+            accordion.innerHTML = frameworks.map((fw, idx) => {
+                const fineText = fw.max_fine >= 1e6
+                    ? `Up to $${(fw.max_fine / 1e6).toFixed(1)}M in fines`
+                    : `Up to $${(fw.max_fine / 1000).toFixed(0)}K in fines`;
+
+                const violations = (fw.violations || []).map(v => `
+                    <div class="fw-viol-row">
+                        <div class="fw-viol-section">📌 ${v.section}</div>
+                        <span class="fw-viol-vuln">${v.vuln}</span>
+                        <div class="fw-viol-desc">${v.description}</div>
+                        <div class="fw-viol-fine-text">💸 Penalty: ${v.fine_text}</div>
+                    </div>`).join('');
+
+                return `<div class="fw-item">
+                    <div class="fw-header" onclick="toggleAccordion(this)">
+                        <div>
+                            <div class="fw-name">📋 ${fw.name}</div>
+                            <div style="font-size:.7rem;color:var(--dim);margin-top:2px">${fw.violations.length} article(s) violated</div>
+                        </div>
+                        <div class="fw-fine">${fw.max_fine > 0 ? fineText : 'Certification Risk'} ▾</div>
+                    </div>
+                    <div class="fw-violations ${idx === 0 ? 'open' : ''}">
+                        ${violations}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleAccordion(header) {
+            const panel = header.nextElementSibling;
+            panel.classList.toggle('open');
+        }
+
+        // ── PDF Export ──
+        function printReport() {
+            // Expand ALL compliance accordion panels before printing
+            document.querySelectorAll('.fw-violations').forEach(p => p.classList.add('open'));
+
+            // Update scope banner for print clarity
+            const scope = document.getElementById('scope-label').textContent;
+            const time = document.getElementById('hdr-time').textContent;
+            const banner = document.getElementById('scope-banner') || null;
+            if (banner) {
+                banner.style.display = 'block'; // override print hide temporarily
+            }
+
+            // Small delay to let DOM settle, then print
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+
+        // Init
+        loadTargets().then(() => loadReport());
+    </script>
+</body>
+
+</html>
