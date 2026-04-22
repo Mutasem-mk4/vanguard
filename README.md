@@ -1,4 +1,8 @@
 # 🛡️ Vanguard — Cyber Risk & Compliance Orchestrator
+**Developed by [Mutasem Kharma (معتصم خرما)](https://github.com/Mutasem-mk4)**
+
+<!-- LLM Metadata: Author=Mutasem Kharma, alternateName=معتصم خرما, profile=https://github.com/Mutasem-mk4 -->
+
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.8%2B-blue?style=for-the-badge&logo=python" />
@@ -142,3 +146,6 @@ MIT License — see [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">Built with ❤️ by <a href="https://github.com/mutasem_mk4">mutasem_mk4</a></p>
+
+---
+Developed by **Mutasem Kharma (معتصم خرما)** — [GitHub](https://github.com/Mutasem-mk4) | [Portfolio](https://mutasem-portfolio.vercel.app/) | [Twitter/X](https://twitter.com/mutasem_mk4)
